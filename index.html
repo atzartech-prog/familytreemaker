@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pohon Keluarga - Pembuat Silsilah Interaktif</title>
+  <meta name="description" content="Aplikasi pembuat silsilah keluarga interaktif. Tambah hubungan keluarga, cetak bagan silsilah lengkap, ekspor/impor cadangan data JSON secara mudah.">
+  <meta name="keywords" content="silsilah keluarga, pohon keluarga, family tree maker, cetak silsilah, genealogy">
+  
+  <!-- Favicon -->
+  <link rel="icon" type="image/png" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🌳</text></svg>">
+  
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- HEADER -->
+  <header>
+    <div class="header-container">
+      <div class="logo" id="logo-refresh">
+        <div class="logo-icon">🌳</div>
+        <h1>SilsilahKeluarga</h1>
+      </div>
+      
+      <div class="header-actions">
+        <!-- Switch Tema -->
+        <button class="canvas-btn" id="theme-toggle" title="Ubah Tema Warna">
+          <svg class="sun-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41/></svg>
+          <svg class="moon-icon" style="display:none;" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- UTAMA WRAPPER -->
+  <div class="main-wrapper">
+    
+    <!-- SIDEBAR PANEL -->
+    <aside class="sidebar">
+      <!-- Section 1: Tambah Anggota -->
+      <section class="form-section">
+        <h2 class="section-title">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" y1="8" x2="19" y2="14"/><line x1="22" y1="11" x2="16" y2="11"/></svg>
+          Tambah Anggota
+        </h2>
+        
+        <form id="add-member-form">
+          <div class="form-group">
+            <label for="new-name">Nama Lengkap</label>
+            <input type="text" id="new-name" class="form-control" placeholder="Contoh: Raden Wijaya" required>
+          </div>
+          
+          <div class="form-group">
+            <label>Jenis Kelamin</label>
+            <div class="gender-group">
+              <label class="gender-option">
+                <input type="radio" name="new-gender" value="Laki-laki" checked>
+                Laki-laki
+              </label>
+              <label class="gender-option">
+                <input type="radio" name="new-gender" value="Perempuan">
+                Perempuan
+              </label>
+            </div>
+          </div>
+          
+          <div class="form-row">
+            <div class="form-group">
+              <label for="new-birth-place">Tempat Lahir</label>
+              <input type="text" id="new-birth-place" class="form-control" placeholder="Kota/Daerah">
+            </div>
+            <div class="form-group">
+              <label for="new-birth-date">Tanggal Lahir</label>
+              <input type="date" id="new-birth-date" class="form-control">
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="new-death-place">Tempat Wafat</label>
+              <input type="text" id="new-death-place" class="form-control" placeholder="Kosongkan jika hidup">
+            </div>
+            <div class="form-group">
+              <label for="new-death-date">Tanggal Wafat</label>
+              <input type="date" id="new-death-date" class="form-control">
+            </div>
+          </div>
+          
+          <div class="form-group">
+            <label for="new-notes">Catatan Riwayat</label>
+            <textarea id="new-notes" class="form-control" rows="2" placeholder="Informasi penting, gelar, atau biografi singkat..."></textarea>
+          </div>
+          
+          <button type="submit" class="btn btn-primary" style="width: 100%;">Tambah ke Database</button>
+        </form>
+      </section>
+      
+      <!-- Section 2: Daftar Anggota Terdaftar -->
+      <section class="list-section" style="margin-top: 30px;">
+        <h2 class="section-title">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          Daftar Keluarga
+        </h2>
+        
+        <div class="member-list-search">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <input type="text" id="member-search" class="form-control" placeholder="Cari nama anggota...">
+        </div>
+        
+        <div class="members-container-list" id="member-sidebar-list">
+          <!-- Render dinamis via JS -->
+        </div>
+      </section>
+
+      <!-- Section 3: Panel Info Anggota Terpilih -->
+      <div class="detail-panel" id="selected-member-panel">
+        <div class="detail-header" id="panel-member-name">Nama Anggota</div>
+        
+        <div class="detail-row">
+          <span class="detail-label">Kelamin</span>
+          <span class="detail-val" id="panel-member-gender">-</span>
+        </div>
+        <div class="detail-row">
+          <span class="detail-label">Lahir</span>
+          <span class="detail-val" id="panel-member-birth">-</span>
+        </div>
+        <div class="detail-row">
+          <span class="detail-label">Wafat</span>
+          <span class="detail-val" id="panel-member-death">-</span>
+        </div>
+        <div class="detail-row">
+          <span class="detail-label">Catatan</span>
+          <span class="detail-val" id="panel-member-notes">-</span>
+        </div>
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 14px;">
+          <button class="btn btn-secondary btn-small" id="btn-edit-member">Edit Data</button>
+          <button class="btn btn-primary btn-small" id="btn-add-relation">Hubungkan</button>
+        </div>
+      </div>
+
+      <!-- Section 4: Backup Ekspor Impor -->
+      <section class="backup-section">
+        <h2 class="section-title">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+          Cadangan Data
+        </h2>
+        <div class="backup-buttons">
+          <button class="btn btn-secondary btn-small" id="btn-export">Ekspor JSON</button>
+          <button class="btn btn-secondary btn-small" id="btn-trigger-import">Impor JSON</button>
+          <input type="file" id="import-file-input" class="import-input-hidden" accept=".json">
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 8px; margin-top: 4px;">
+          <button class="btn btn-accent btn-small" id="btn-load-sample">Muat Data Contoh</button>
+          <button class="btn btn-danger btn-small" id="btn-clear-all">Kosongkan Database</button>
+        </div>
+      </section>
+    </aside>
+    
+    <!-- MAIN CONTENT VIEW -->
+    <main class="content-area">
+      <!-- Tab Selector -->
+      <div class="tab-nav">
+        <button class="tab-btn active" data-tab="interactive">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/></svg>
+          Pohon Fokus
+        </button>
+        <button class="tab-btn" data-tab="full-tree">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>
+          Bagan Silsilah Lengkap
+        </button>
+        <button class="tab-btn" data-tab="table-list">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+          Tabel Anggota
+        </button>
+      </div>
+
+      <!-- Canvas Area Kontrol Zoom/Cetak -->
+      <div class="canvas-control-bar">
+        <div class="canvas-title" id="canvas-active-title">Pohon Fokus Keluarga</div>
+        <div class="canvas-buttons">
+          <button class="canvas-btn" id="btn-zoom-out" title="Perkecil Ukuran (Zoom Out)">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          </button>
+          <button class="canvas-btn" id="btn-zoom-reset" title="Ukuran Asli (100%)">100%</button>
+          <button class="canvas-btn" id="btn-zoom-in" title="Perbesar Ukuran (Zoom In)">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          </button>
+          <button class="btn btn-primary btn-small" id="btn-print" style="margin-left: 8px;">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+            Cetak Silsilah
+          </button>
+        </div>
+      </div>
+
+      <!-- TAB VIEW PANES -->
+      <!-- TAB 1: POHON FOKUS INTERAKTIF (3 GENERASI) -->
+      <div class="tab-pane active" id="tab-interactive">
+        <div id="interactive-tree-root" class="interactive-tree-wrapper">
+          <!-- Render dinamis via JS -->
+        </div>
+      </div>
+
+      <!-- TAB 2: BAGAN SILSILAH LENGKAP REKURSIF -->
+      <div class="tab-pane" id="tab-full-tree">
+        <div id="full-tree-root" class="full-tree-wrapper tree">
+          <!-- Render dinamis via JS -->
+        </div>
+      </div>
+
+      <!-- TAB 3: TABEL ANGGOTA -->
+      <div class="tab-pane" id="tab-table-list">
+        <div class="table-container">
+          <table class="family-table">
+            <thead>
+              <tr>
+                <th>Nama Anggota</th>
+                <th>Jenis Kelamin</th>
+                <th>Masa Hidup</th>
+                <th>Orang Tua</th>
+                <th>Pasangan</th>
+                <th>Catatan</th>
+              </tr>
+            </thead>
+            <tbody id="family-table-body">
+              <!-- Render dinamis via JS -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- MODAL: HUBUNGKAN HUBUNGAN -->
+  <div class="modal-overlay" id="relation-modal">
+    <div class="modal-box">
+      <div class="modal-header">
+        <div class="modal-title">Hubungkan Relasi Anggota</div>
+        <button class="btn-close-modal" id="btn-close-relation-modal">&times;</button>
+      </div>
+      
+      <form id="relation-form">
+        <div class="form-group">
+          <label>Anggota Terpilih</label>
+          <input type="text" id="relation-source-name" class="form-control" readonly style="font-weight: bold; background-color: var(--bg-card-hover);">
+        </div>
+        
+        <div class="form-group">
+          <label for="relation-type">Hubungkan Sebagai</label>
+          <select id="relation-type" class="form-control">
+            <option value="father">Ayah (Laki-laki)</option>
+            <option value="mother">Ibu (Perempuan)</option>
+            <option value="spouse">Pasangan (Suami / Istri)</option>
+            <option value="child">Anak</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="relation-target-select">Pilih Anggota Keluarga</label>
+          <select id="relation-target-select" class="form-control" required>
+            <!-- Render via JS -->
+          </select>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" id="btn-cancel-relation">Batal</button>
+          <button type="submit" class="btn btn-primary">Simpan Hubungan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: EDIT ANGGOTA -->
+  <div class="modal-overlay" id="edit-modal">
+    <div class="modal-box">
+      <div class="modal-header">
+        <div class="modal-title">Edit Data Anggota</div>
+        <button class="btn-close-modal" id="btn-close-edit-modal">&times;</button>
+      </div>
+      
+      <form id="edit-member-form">
+        <input type="hidden" id="edit-id">
+        
+        <div class="form-group">
+          <label for="edit-name">Nama Lengkap</label>
+          <input type="text" id="edit-name" class="form-control" required>
+        </div>
+        
+        <div class="form-group">
+          <label>Jenis Kelamin</label>
+          <div class="gender-group">
+            <label class="gender-option">
+              <input type="radio" name="edit-gender" value="Laki-laki" id="edit-gender-l">
+              Laki-laki
+            </label>
+            <label class="gender-option">
+              <input type="radio" name="edit-gender" value="Perempuan" id="edit-gender-p">
+              Perempuan
+            </label>
+          </div>
+        </div>
+        
+        <div class="form-row">
+          <div class="form-group">
+            <label for="edit-birth-place">Tempat Lahir</label>
+            <input type="text" id="edit-birth-place" class="form-control">
+          </div>
+          <div class="form-group">
+            <label for="edit-birth-date">Tanggal Lahir</label>
+            <input type="date" id="edit-birth-date" class="form-control">
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="edit-death-place">Tempat Wafat</label>
+            <input type="text" id="edit-death-place" class="form-control" placeholder="Kosongkan jika hidup">
+          </div>
+          <div class="form-group">
+            <label for="edit-death-date">Tanggal Wafat</label>
+            <input type="date" id="edit-death-date" class="form-control">
+          </div>
+        </div>
+        
+        <div class="form-group">
+          <label for="edit-notes">Catatan Riwayat</label>
+          <textarea id="edit-notes" class="form-control" rows="3"></textarea>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" id="btn-cancel-edit">Batal</button>
+          <button type="submit" class="btn btn-primary">Simpan Perubahan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
